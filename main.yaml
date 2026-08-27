@@ -1,0 +1,31 @@
+---
+- hosts: all
+  become: true #this playbook will run with root privileges
+  
+  tasks:
+
+    - name : Update the apt package cache
+      ansible.builtin.apt:
+        update_cache: yes
+
+    - name: Make sure the packages openssh and openssl are up to date
+      ansible.builtin.apt:
+        name: "{{ item }}"
+        state: latest
+      loop:
+        - openssh
+        - openssl
+      ignore_errors: yes
+      
+    - name: verify if Docker is installed
+      ansible.builtin.command: docker --version
+      register: output #this will store the output of the command in a variable called output
+      ignore_errors: yes
+    
+    - name: Install Docker
+      ansible.builtin.apt:
+        name: docker.io
+        state: present
+      when: output.failed #this task will only run if the previous task failed
+      
+      
